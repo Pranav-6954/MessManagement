@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | Mess Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script>
+    if (!localStorage.getItem("token")) window.location.href = "login.html";
+  </script>
+
+  <nav>
+    <h2>Dashboard</h2>
+    <button onclick="logout()">Logout</button>
+  </nav>
+
+  <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin:50px;">
+    <div class="card"><h3>Total Members</h3><p id="membersCount">0</p></div>
+    <div class="card"><h3>Total Employees</h3><p id="employeesCount">0</p></div>
+    <div class="card"><h3>Food Items</h3><p id="foodCount">0</p></div>
+    <div class="card"><h3>Total Payments</h3><p id="paymentsSum">₹0</p></div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    async function loadDashboard() {
+      const res = await fetch("http://localhost:3000/dashboard", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+      if (!res.ok) {
+        alert("Session expired! Please log in again.");
+        logout();
+        return;
+      }
+      const data = await res.json();
+      document.getElementById("membersCount").innerText = data.totalMembers;
+      document.getElementById("employeesCount").innerText = data.totalEmployees;
+      document.getElementById("foodCount").innerText = data.totalFoodItems;
+      document.getElementById("paymentsSum").innerText = "₹" + data.totalPayments;
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

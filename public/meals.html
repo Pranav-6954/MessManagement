@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meals | Mess Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script>
+    if (!localStorage.getItem("token")) window.location.href = "login.html";
+  </script>
+
+  <nav>
+    <h2>Meals</h2>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="index.html">Home</a>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <form id="mealForm">
+    <h3>Add Meal</h3>
+    <input type="text" id="name" placeholder="Meal Name" required>
+    <input type="number" id="price" placeholder="Price ₹" required>
+    <button type="submit">Add Meal</button>
+  </form>
+
+  <ul id="mealList"></ul>
+
+  <script>
+    const token = localStorage.getItem("token");
+
+    async function loadMeals() {
+      const res = await fetch("http://localhost:3000/food", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+      const data = await res.json();
+      const list = document.getElementById("mealList");
+      list.innerHTML = "";
+      data.forEach(m => {
+        const li = document.createElement("li");
+        li.textContent = `${m.name} - ₹${m.price}`;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById("mealForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await fetch("http://localhost:3000/food", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          name: document.getElementById("name").value,
+          price: document.getElementById("price").value
+        })
+      });
+      e.target.reset();
+      loadMeals();
+    });
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    }
+
+    loadMeals();
+  </script>
+</body>
+</html>
